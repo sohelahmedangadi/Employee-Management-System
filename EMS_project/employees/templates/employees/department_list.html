@@ -1,0 +1,38 @@
+{% extends "employees/base.html" %}
+
+{% block title %}Departments{% endblock %}
+{% block page_title %}Departments{% endblock %}
+
+{% block content %}
+<div class="card-header" style="margin-bottom: 24px;">
+    <h2 class="card-title">All Departments</h2>
+    <span style="font-size: 0.85rem; color: var(--text-muted);">{{ dept_data|length }} department{{ dept_data|length|pluralize }}</span>
+</div>
+
+{% if dept_data %}
+<div class="dept-grid">
+    {% for item in dept_data %}
+    <div class="dept-card" style="animation-delay: {{ forloop.counter0 }}00ms;">
+        <div class="dept-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+        </div>
+        <div class="dept-name">{{ item.department.name }}</div>
+        <div class="dept-count">{{ item.employee_count }} employee{{ item.employee_count|pluralize }}</div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card">
+    <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        <p>No departments found.</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

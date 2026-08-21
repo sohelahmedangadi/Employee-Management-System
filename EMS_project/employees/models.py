@@ -37,8 +37,9 @@ class LeaveRequest(models.Model):
     employee = models.ForeignKey(Employee, on_delete=models.CASCADE)
     start_date = models.DateField()
     end_date = models.DateField()
-    reason = models.CharField(max_length=10, choices=STATUS_CHOICES, default='Pending')
-    status = models.DateTimeField(auto_now_add=True)
+    reason = models.TextField()
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='Pending')
+    applied_on = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return f"{self.employee.user.username} - {self.status}"

@@ -1,0 +1,130 @@
+{% extends "employees/base.html" %}
+
+{% block title %}Leave Requests{% endblock %}
+{% block page_title %}Leave Requests{% endblock %}
+
+{% block content %}
+<!-- Apply for Leave Form -->
+<div class="card" style="margin-bottom: 24px;">
+    <div class="card-header">
+        <h2 class="card-title">Apply for Leave</h2>
+    </div>
+
+    <form method="post" id="apply-leave-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="apply">
+
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label" for="start_date">Start Date</label>
+                <input type="date" id="start_date" name="start_date" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="end_date">End Date</label>
+                <input type="date" id="end_date" name="end_date" class="form-input" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="reason">Reason</label>
+            <textarea id="reason" name="reason" class="form-textarea" placeholder="Describe the reason for your leave request..." required></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="btn-apply-leave">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Submit Leave Request
+        </button>
+    </form>
+</div>
+
+<!-- Leave Requests Table -->
+<div class="card" style="animation-delay: 0.1s;">
+    <div class="card-header">
+        <h2 class="card-title">{% if is_hr %}All Leave Requests{% else %}My Leave Requests{% endif %}</h2>
+        <span style="font-size: 0.85rem; color: var(--text-muted);">{{ leaves|length }} request{{ leaves|length|pluralize }}</span>
+    </div>
+
+    {% if leaves %}
+    <div class="table-wrapper">
+        <table id="leave-requests-table">
+            <thead>
+                <tr>
+                    <th>Employee</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Reason</th>
+                    <th>Applied On</th>
+                    <th>Status</th>
+                    {% if is_hr %}<th>Actions</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for leave in leaves %}
+                <tr>
+                    <td style="color: var(--text-primary); font-weight: 600;">
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <div style="width:30px;height:30px;background:linear-gradient(135deg, #6366f1, #a855f7);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.7rem;color:#fff;flex-shrink:0;">
+                                {{ leave.employee.user.username|make_list|first|upper }}
+                            </div>
+                            {{ leave.employee.user.username }}
+                        </div>
+                    </td>
+                    <td>{{ leave.start_date }}</td>
+                    <td>{{ leave.end_date }}</td>
+                    <td>{{ leave.reason|truncatewords:10 }}</td>
+                    <td>{{ leave.applied_on|date:"M d, Y" }}</td>
+                    <td>
+                        <span class="badge badge-{{ leave.status|lower }}">
+                            <span class="badge-dot"></span>
+                            {{ leave.status }}
+                        </span>
+                    </td>
+                    {% if is_hr %}
+                    <td>
+                        {% if leave.status == "Pending" %}
+                        <div style="display: flex; gap: 6px;">
+                            <form method="post" style="display:inline;">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="approve">
+                                <input type="hidden" name="leave_id" value="{{ leave.pk }}">
+                                <button type="submit" class="btn btn-sm btn-success" id="approve-leave-{{ leave.pk }}">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                                    Approve
+                                </button>
+                            </form>
+                            <form method="post" style="display:inline;">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="reject">
+                                <input type="hidden" name="leave_id" value="{{ leave.pk }}">
+                                <button type="submit" class="btn btn-sm btn-danger" id="reject-leave-{{ leave.pk }}">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                    Reject
+                                </button>
+                            </form>
+                        </div>
+                        {% else %}
+                            <span style="color: var(--text-muted);">—</span>
+                        {% endif %}
+                    </td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        <p>No leave requests found.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

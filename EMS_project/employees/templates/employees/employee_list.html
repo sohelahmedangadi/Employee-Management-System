@@ -1,0 +1,80 @@
+{% extends "employees/base.html" %}
+
+{% block title %}Employees{% endblock %}
+{% block page_title %}Employees{% endblock %}
+
+{% block content %}
+<!-- Search Bar -->
+<form method="get" class="search-bar" id="employee-search-form">
+    <div class="search-input-wrapper">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" name="search" class="search-input" placeholder="Search by name or designation..." value="{{ search }}" id="employee-search-input">
+    </div>
+    <button type="submit" class="btn btn-primary btn-sm">Search</button>
+    {% if search %}
+        <a href="{% url 'employee_list' %}" class="btn btn-outline btn-sm">Clear</a>
+    {% endif %}
+</form>
+
+<!-- Employee Table -->
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">
+            {% if search %}Search results for "{{ search }}"{% else %}All Employees{% endif %}
+        </h2>
+        <span style="font-size: 0.85rem; color: var(--text-muted);">{{ employees|length }} employee{{ employees|length|pluralize }}</span>
+    </div>
+
+    {% if employees %}
+    <div class="table-wrapper">
+        <table id="employee-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Department</th>
+                    <th>Designation</th>
+                    <th>Phone</th>
+                    <th>Joined</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for emp in employees %}
+                <tr>
+                    <td style="color: var(--text-primary); font-weight: 600;">
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <div style="width:34px;height:34px;background:linear-gradient(135deg, #6366f1, #a855f7);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.75rem;color:#fff;flex-shrink:0;">
+                                {{ emp.user.username|make_list|first|upper }}
+                            </div>
+                            {{ emp.user.username }}
+                        </div>
+                    </td>
+                    <td>{{ emp.department.name|default:"—" }}</td>
+                    <td>{{ emp.designation }}</td>
+                    <td>{{ emp.phone|default:"—" }}</td>
+                    <td>{{ emp.date_joined }}</td>
+                    <td>
+                        <a href="{% url 'employee_detail' emp.pk %}" class="btn btn-sm btn-outline" id="view-employee-{{ emp.pk }}">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            View
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+        </svg>
+        <p>{% if search %}No employees matching "{{ search }}".{% else %}No employees found.{% endif %}</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

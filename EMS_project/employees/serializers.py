@@ -23,8 +23,8 @@ class AttendanceSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 class LeaveRequestSerializer(serializers.ModelSerializer):
-    employee = serializers.CharField(source='employee.user.username', read_only=True)\
-    
+    employee = serializers.CharField(source='employee.user.username', read_only=True)
+
     class Meta:
         model = LeaveRequest
         fields = '__all__'
